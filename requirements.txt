@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pydantic
+pandas
+email-validator
+python-multipart
+prisma<7
+httpx
+google-generativeai
