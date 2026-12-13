@@ -1,9 +1,10 @@
+
 fastapi
 uvicorn
 pydantic
 pandas
 email-validator
 python-multipart
-prisma<7
+prisma==5.17.0
 httpx
 google-genai
