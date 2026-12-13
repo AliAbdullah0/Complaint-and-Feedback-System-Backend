@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from database import get_prisma
 from routes.auth import get_current_user
 from auth import check_role
-import google.generativeai as genai
+from google import genai
 import os
 
 router = APIRouter()
@@ -10,9 +10,10 @@ router = APIRouter()
 # Initialize Gemini
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 if GEMINI_API_KEY:
-    genai.configure(api_key=GEMINI_API_KEY)
-    model = genai.GenerativeModel('gemini-pro')
+    client = genai.Client(api_key=GEMINI_API_KEY)
+    model = 'gemini-1.5-flash'
 else:
+    client = None
     model = None
 
 
@@ -56,7 +57,7 @@ async def chat(message: dict, current_user = Depends(get_current_user)):
     if not check_role(current_user.role, ["staff", "admin"]):
         raise HTTPException(status_code=403, detail="Insufficient permissions")
     
-    if not model:
+    if not client:
         raise HTTPException(status_code=503, detail="AI service not available. Please configure GEMINI_API_KEY.")
     
     user_message = message.get("message", "").strip()
@@ -94,7 +95,7 @@ Guidelines:
         full_prompt = f"{system_prompt}\n\nUser: {user_message}\n\nAssistant:"
         
         # Generate response
-        response = model.generate_content(full_prompt)
+        response = client.models.generate_content(model=model, contents=full_prompt)
         response_text = response.text.strip()
         
         return {"response": response_text}
