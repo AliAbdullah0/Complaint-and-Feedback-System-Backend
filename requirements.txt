@@ -6,4 +6,4 @@ email-validator
 python-multipart
 prisma<7
 httpx
-google-generativeai
+google-genai

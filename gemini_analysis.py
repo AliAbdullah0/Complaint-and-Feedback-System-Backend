@@ -1,14 +1,15 @@
 import os
 from typing import List, Dict, Optional
 from database import get_prisma
-import google.generativeai as genai
+from google import genai
 
 # Initialize Gemini API
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 if GEMINI_API_KEY:
-    genai.configure(api_key=GEMINI_API_KEY)
-    model = genai.GenerativeModel('gemini-pro')
+    client = genai.Client(api_key=GEMINI_API_KEY)
+    model = 'gemini-1.5-flash'
 else:
+    client = None
     model = None
     print("Warning: GEMINI_API_KEY not set. AI features will be disabled.")
 
@@ -47,7 +48,7 @@ The confidence should be a number between 0 and 1.
 """
     
     try:
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(model=model, contents=prompt)
         response_text = response.text.strip()
         
         import json
@@ -132,7 +133,7 @@ Only include complaints with similarity_score >= {threshold}.
 """
     
     try:
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(model=model, contents=prompt)
         response_text = response.text.strip()
         
         # Extract JSON from response
@@ -190,7 +191,7 @@ Limit to 5-10 key issues.
 """
     
     try:
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(model=model, contents=prompt)
         response_text = response.text.strip()
         
         import json
